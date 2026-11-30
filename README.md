@@ -1,85 +1,103 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Blog Management System
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A REST API for managing blog posts, built with NestJS, TypeORM, and PostgreSQL. It covers user registration and login with JWT, role-based access control, and paginated blog listing with tag filtering.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## Features
 
-## Description
+- JWT authentication with a global guard; routes are private unless marked `@Public()`
+- Role-based access control with two roles, `admin` and `editor`
+- Blog CRUD with pagination and filtering by tag
+- Request validation with `class-validator` and a global exception filter for consistent error responses
+- Soft delete for users
+- Swagger documentation
+- Dockerfile for containerized runs
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Tech stack
 
-## Project setup
+NestJS 11, TypeScript, TypeORM, PostgreSQL, JWT, bcrypt, Swagger, Jest
+
+## Getting started
+
+### Prerequisites
+
+- Node.js 18 or later
+- A running PostgreSQL instance
+
+### Installation
 
 ```bash
-$ npm install
+npm install
 ```
 
-## Compile and run the project
+### Environment variables
+
+Create a `.env` file in the project root:
+
+| Variable | Description |
+| --- | --- |
+| `NODE_ENV` | Set to `development` to let TypeORM synchronize the schema |
+| `DB_HOST` | PostgreSQL host |
+| `DB_PORT` | PostgreSQL port |
+| `DB_USERNAME` | Database user |
+| `DB_PASSWORD` | Database password |
+| `DB_NAME` | Database name |
+| `DB_SSL` | Set to `true` to connect over SSL |
+| `JWT_SECRET` | Secret used to sign access tokens |
+| `JWT_EXPIRES_IN` | Token lifetime, for example `1d` |
+
+### Running
 
 ```bash
-# development
-$ npm run start
+# development with watch mode
+npm run start:dev
 
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+# production
+npm run build
+npm run start:prod
 ```
 
-## Run tests
+The API listens on port `3000` under the `/api` prefix. Swagger UI is served at `http://localhost:3000/api`.
+
+### Docker
 
 ```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+docker build -t blog-management-system .
+docker run --env-file .env -p 3000:3000 blog-management-system
 ```
 
-## Resources
+## API overview
 
-Check out a few resources that may come in handy when working with NestJS:
+All routes are prefixed with `/api` and require a `Bearer` token unless noted.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+| Method | Route | Access | Description |
+| --- | --- | --- | --- |
+| POST | `/auth/register` | Public | Create an account |
+| POST | `/auth/login` | Public | Log in and receive a token |
+| GET | `/blogs` | Authenticated | List blogs; supports `page`, `limit`, and `tags` (comma-separated) |
+| GET | `/blogs/:id` | Authenticated | Get one blog |
+| POST | `/blogs` | Admin, Editor | Create a blog |
+| PUT | `/blogs/:id` | Admin, Editor | Update a blog |
+| DELETE | `/blogs/:id` | Admin | Delete a blog |
+| GET | `/users` | Authenticated | List users |
+| PATCH | `/users/:id` | Authenticated | Update a user |
+| DELETE | `/users/:id` | Authenticated | Soft-delete a user |
 
-## Support
+Available tags: `tech`, `lifestyle`, `education`, `politics`, `health`.
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## Project structure
 
-## Stay in touch
+```
+src/
+├── auth/      registration and login
+├── blogs/     blog entity, DTOs, controller, service
+├── users/     user entity, DTOs, controller, service
+├── common/    guards, decorators, filters, interceptors, base entity
+└── config/    database configuration
+```
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+## Tests
 
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+```bash
+npm run test       # unit tests
+npm run test:e2e   # end-to-end tests
+```
